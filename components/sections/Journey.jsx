@@ -146,7 +146,9 @@ export default function Journey() {
           {/* ===== Left: sticky heading + live counter ===== */}
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
             <div className="bl-in-up" style={{ "--d": "0s" }}>
-              <div className="font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur">
+              <div className="font-figtree relative overflow-hidden inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur">
+                <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+                <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
                 <span className="h-2 w-2 rounded-full bg-primary" />
                 Your 5–6 Month Roadmap
               </div>
@@ -205,11 +207,10 @@ export default function Journey() {
                     <div className="relative z-10 shrink-0">
                       <div
                         ref={(el) => (nodeRefs.current[i] = el)}
-                        className={`font-outfit flex h-11 w-11 items-center justify-center rounded-full border-2 text-lg font-semibold transition-all duration-500 sm:h-14 sm:w-14 sm:text-xl ${
-                          active
+                        className={`font-outfit flex h-11 w-11 items-center justify-center rounded-full border-2 text-lg font-semibold transition-all duration-500 sm:h-14 sm:w-14 sm:text-xl ${active
                             ? "scale-100 border-primary bg-primary text-white"
                             : "scale-95 border-neutral-300 bg-white text-neutral-800"
-                        } ${isCurrent ? "ring-8 ring-primary/15" : ""}`}
+                          } ${isCurrent ? "ring-8 ring-primary/15" : ""}`}
                       >
                         {i + 1}
                       </div>
@@ -217,20 +218,18 @@ export default function Journey() {
 
                     <Reveal className="min-w-0 flex-1">
                       <article
-                        className={`bl-in-up rounded-3xl border bg-white p-6 transition-all duration-500 sm:p-8 ${
-                          active
+                        className={`bl-in-up rounded-3xl border bg-white p-6 transition-all duration-500 sm:p-8 ${active
                             ? "border-primary/25 shadow-[0_24px_50px_-25px_rgba(181,18,27,0.45)]"
                             : "border-neutral-200 opacity-70 shadow-sm"
-                        }`}
+                          }`}
                         style={{ "--d": "0.05s" }}
                       >
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span
-                            className={`font-outfit rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-500 ${
-                              active
+                            className={`font-outfit rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-500 ${active
                                 ? "bg-primary text-white"
                                 : "bg-neutral-100 text-neutral-600"
-                            }`}
+                              }`}
                           >
                             Phase 0{i + 1}
                           </span>

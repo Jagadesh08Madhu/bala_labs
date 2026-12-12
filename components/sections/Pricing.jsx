@@ -65,9 +65,8 @@ export default function Pricing() {
     <section
       id="pricing"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${
-        seen ? "is-inview" : ""
-      }`}
+      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${seen ? "is-inview" : ""
+        }`}
     >
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="bl-float absolute -left-40 top-10 h-[32rem] w-[32rem] rounded-full bg-primary/10 blur-[120px]" />
@@ -93,9 +92,11 @@ export default function Pricing() {
         {/* heading */}
         <div className="max-w-3xl">
           <div
-            className="bl-in-up font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
+            className="bl-in-up relative overflow-hidden font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
             style={{ "--d": "0s" }}
           >
+            <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+            <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
             <span className="h-2 w-2 rounded-full bg-primary" />
             Your Investment in Skills
           </div>
@@ -235,11 +236,10 @@ export default function Pricing() {
                   )}
 
                   <span
-                    className={`bl-in-pop font-outfit relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold text-white ${
-                      last
+                    className={`bl-in-pop font-outfit relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold text-white ${last
                         ? "bg-primary-dark ring-8 ring-primary/15"
                         : "bg-primary"
-                    }`}
+                      }`}
                     style={{ "--d": `${0.7 + i * 0.4}s` }}
                   >
                     {i + 1}

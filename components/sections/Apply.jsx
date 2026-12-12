@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useRef, useState } from "react";
 
 const BACKGROUNDS = [
   "Non-IT Working Professional",
@@ -73,35 +73,179 @@ const TextField = forwardRef(function TextField({ id, label, error, ...props }, 
 });
 
 function OptionGroup({ legend, name, options, value, onChange, error }) {
+  const uid = useId();
+  const labelId = `${uid}-label`;
+  const listId = `${uid}-list`;
+  const wrapRef = useRef(null);
+  const btnRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+
+  const selectedIndex = options.indexOf(value);
+
+  // close when clicking outside
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const openMenu = () => {
+    setActive(selectedIndex >= 0 ? selectedIndex : 0);
+    setOpen(true);
+  };
+
+  const choose = (o) => {
+    onChange(o);
+    setOpen(false);
+    btnRef.current?.focus();
+  };
+
+  const onKeyDown = (e) => {
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        if (!open) openMenu();
+        else setActive((a) => (a + 1) % options.length);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        if (!open) openMenu();
+        else setActive((a) => (a - 1 + options.length) % options.length);
+        break;
+      case "Home":
+        if (open) { e.preventDefault(); setActive(0); }
+        break;
+      case "End":
+        if (open) { e.preventDefault(); setActive(options.length - 1); }
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        if (!open) openMenu();
+        else choose(options[active]);
+        break;
+      case "Escape":
+        if (open) { e.preventDefault(); setOpen(false); }
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
+    }
+  };
+
   return (
-    <fieldset>
-      <legend className="font-outfit text-sm font-semibold text-neutral-800">
+    <div ref={wrapRef} className={`relative ${open ? "z-40" : "z-0"}`}>
+      <span id={labelId} className="font-outfit text-sm font-semibold text-neutral-800">
         {legend}
-      </legend>
-      <div className="mt-2.5 flex flex-wrap gap-2.5">
-        {options.map((o) => (
-          <label key={o} className="cursor-pointer">
-            <input
-              type="radio"
-              name={name}
-              value={o}
-              checked={value === o}
-              onChange={() => onChange(o)}
-              className="peer sr-only"
-            />
-            <span className="font-figtree inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-4 py-2.5 text-[0.95rem] text-neutral-700 transition hover:border-primary/50 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-primary/25">
-              {value === o && (
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-              )}
-              {o}
-            </span>
-          </label>
-        ))}
+      </span>
+
+      {/* trigger */}
+      <button
+        ref={btnRef}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-labelledby={labelId}
+        aria-invalid={!!error}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={onKeyDown}
+        onKeyUp={(e) => e.key === " " && e.preventDefault()}
+        className={`font-figtree mt-2 flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-base outline-none transition duration-300 ${
+          open
+            ? "border-primary bg-white ring-4 ring-primary/15"
+            : error
+            ? "border-primary bg-neutral-50 ring-4 ring-primary/10"
+            : "border-neutral-200 bg-neutral-50 hover:border-primary/50 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+        }`}
+      >
+        <span className={value ? "text-neutral-900" : "text-neutral-400"}>
+          {value || "Select an option"}
+        </span>
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+            open ? "rotate-180 bg-primary text-white" : "bg-primary/10 text-primary"
+          }`}
+          aria-hidden="true"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      {/* animated options panel */}
+      <div
+        className={`absolute left-0 right-0 top-full mt-2 origin-top transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
+          open
+            ? "translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none -translate-y-2 scale-[0.97] opacity-0"
+        }`}
+        aria-hidden={!open}
+      >
+        <ul
+          id={listId}
+          role="listbox"
+          aria-labelledby={labelId}
+          className="max-h-72 overflow-auto rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_30px_60px_-20px_rgba(143,16,24,0.45)]"
+        >
+          {options.map((o, i) => {
+            const selected = value === o;
+            const highlighted = open && active === i;
+            return (
+              <li
+                key={o}
+                role="option"
+                aria-selected={selected}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => choose(o)}
+                className={`font-figtree flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[0.97rem] transition-all duration-300 ${
+                  open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
+                } ${
+                  selected
+                    ? "bg-primary/10 font-semibold text-primary-dark"
+                    : highlighted
+                    ? "bg-primary/5 text-neutral-900"
+                    : "text-neutral-700"
+                }`}
+                style={{ transitionDelay: open ? `${60 + i * 45}ms` : "0ms" }}
+              >
+                <span className="flex items-center gap-3">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full transition-all duration-300 ${
+                      selected
+                        ? "scale-125 bg-primary"
+                        : highlighted
+                        ? "bg-primary/60"
+                        : "bg-neutral-300"
+                    }`}
+                  />
+                  {o}
+                </span>
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-all duration-300 ${
+                    selected ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
+
       {error && <p className="font-figtree mt-1.5 text-sm text-primary">{error}</p>}
-    </fieldset>
+    </div>
   );
 }
 

@@ -92,9 +92,8 @@ export default function WhyBalaLabs() {
     <section
       id="why-bala-labs"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${
-        seen ? "is-inview" : ""
-      }`}
+      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${seen ? "is-inview" : ""
+        }`}
     >
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="bl-float absolute -left-40 top-24 h-[32rem] w-[32rem] rounded-full bg-primary/10 blur-[120px]" />
@@ -121,9 +120,11 @@ export default function WhyBalaLabs() {
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
           <div>
             <div
-              className="bl-in-up font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
+              className="bl-in-up font-figtree relative overflow-hidden inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
               style={{ "--d": "0s" }}
             >
+              <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+              <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
               <span className="h-2 w-2 rounded-full bg-primary" />
               Software Products &amp; Developer Mentorship
             </div>
@@ -262,7 +263,7 @@ export default function WhyBalaLabs() {
 
               <div className="relative">
                 <h3 className="font-outfit text-2xl font-semibold sm:text-3xl">
-                  Meet Your Mentor
+                  Meet founder
                 </h3>
                 <p className="font-figtree mt-2 text-base text-white/80">
                   Learn with guidance from a practicing software developer.

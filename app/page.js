@@ -1,4 +1,5 @@
 import Footer from "@/components/layout/Footer";
+import Navbar from "@/components/layout/Navbar";
 import Apply from "@/components/sections/Apply";
 import Audience from "@/components/sections/Audience";
 import FAQ from "@/components/sections/FAQ";
@@ -13,6 +14,7 @@ import WhyBalaLabs from "@/components/sections/WhyBalaLabs";
 export default function Home() {
   return (
     <main>
+      <Navbar />
       <Hero />
       <Audience />
       <Testimonials />

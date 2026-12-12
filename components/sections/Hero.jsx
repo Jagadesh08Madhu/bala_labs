@@ -28,7 +28,7 @@ export default function Hero() {
     let seen = false;
     try {
       seen = sessionStorage.getItem("bl-intro") === "1";
-    } catch {}
+    } catch { }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (seen || reduce) {
       setPhase("done");
@@ -39,7 +39,7 @@ export default function Hero() {
       setPhase("done");
       try {
         sessionStorage.setItem("bl-intro", "1");
-      } catch {}
+      } catch { }
     }, 3100);
     return () => {
       clearTimeout(t1);
@@ -63,14 +63,12 @@ export default function Hero() {
       {phase !== "done" && (
         <div className="fixed inset-0 z-[100]" aria-hidden="true">
           <div
-            className={`absolute inset-0 bg-primary transition-transform duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)] delay-150 ${
-              exiting ? "-translate-y-full" : "translate-y-0"
-            }`}
+            className={`absolute inset-0 bg-primary transition-transform duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)] delay-150 ${exiting ? "-translate-y-full" : "translate-y-0"
+              }`}
           />
           <div
-            className={`absolute inset-0 flex flex-col items-center justify-center bg-white transition-transform duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)] ${
-              exiting ? "-translate-y-full" : "translate-y-0"
-            }`}
+            className={`absolute inset-0 flex flex-col items-center justify-center bg-white transition-transform duration-[900ms] ease-[cubic-bezier(.7,0,.2,1)] ${exiting ? "-translate-y-full" : "translate-y-0"
+              }`}
           >
             <div className="bl-logo">
               <Image
@@ -95,9 +93,8 @@ export default function Hero() {
       {/* ---------- Hero ---------- */}
       <section
         id="home"
-        className={`relative isolate overflow-hidden bg-white text-neutral-900 ${
-          ready ? "is-ready" : ""
-        }`}
+        className={`relative isolate overflow-hidden bg-white text-neutral-900 ${ready ? "is-ready" : ""
+          }`}
       >
         {/* backdrop: soft red washes + dot grid */}
         <div className="pointer-events-none absolute inset-0 -z-10">
@@ -122,16 +119,20 @@ export default function Hero() {
 
         <div className="mx-auto grid max-w-[1800px] items-center gap-14 px-5 pb-20 pt-32 sm:px-8 lg:min-h-[100svh] lg:grid-cols-[1.08fr_1fr] lg:gap-12 lg:pb-16 lg:pt-28">
           {/* ===== Left: copy ===== */}
-          <div>
+          <div className="order-2 lg:order-1">
             <div
-              className="bl-reveal font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
+              className="bl-reveal font-figtree relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-primary/20 bg-gradient-to-r from-white/80 via-primary/5 to-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
               style={{ "--d": "0.1s" }}
             >
+              {/* sliding glass shine */}
+              <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+              <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
+
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
-              For Working Professionals
+              <span className="relative">For Working Professionals</span>
             </div>
 
             <h1 className="font-outfit mt-6 text-4xl font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-5xl xl:text-[3.5rem]">
@@ -214,7 +215,7 @@ export default function Hero() {
           </div>
 
           {/* ===== Right: video ===== */}
-          <div className="bl-reveal" style={{ "--d": "1.2s" }}>
+          <div className="bl-reveal order-1 lg:order-2" style={{ "--d": "1.2s" }}>
             <h2 className="font-outfit text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
               See How Bala Labs Mentorship Works.
             </h2>
@@ -232,9 +233,8 @@ export default function Hero() {
                   {playing && VIDEO_EMBED_URL ? (
                     <iframe
                       className="absolute inset-0 h-full w-full"
-                      src={`${VIDEO_EMBED_URL}${
-                        VIDEO_EMBED_URL.includes("?") ? "&" : "?"
-                      }autoplay=1&rel=0`}
+                      src={`${VIDEO_EMBED_URL}${VIDEO_EMBED_URL.includes("?") ? "&" : "?"
+                        }autoplay=1&rel=0`}
                       title="Founder explanation: Full Stack Alone Isn't Enough"
                       allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
                       allowFullScreen
@@ -248,14 +248,14 @@ export default function Hero() {
                       style={
                         VIDEO_POSTER
                           ? {
-                              backgroundImage: `url(${VIDEO_POSTER})`,
-                              backgroundSize: "cover",
-                              backgroundPosition: "center",
-                            }
+                            backgroundImage: `url(${VIDEO_POSTER})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
                           : {
-                              backgroundImage:
-                                "linear-gradient(135deg, var(--color-primary-light), var(--color-primary) 50%, var(--color-primary-dark))",
-                            }
+                            backgroundImage:
+                              "linear-gradient(135deg, var(--color-primary-light), var(--color-primary) 50%, var(--color-primary-dark))",
+                          }
                       }
                     >
                       <span className="absolute inset-0 bg-black/15 transition group-hover:bg-transparent" />

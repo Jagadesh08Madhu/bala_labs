@@ -68,18 +68,6 @@ function Lanyard() {
   );
 }
 
-function Barcode() {
-  return (
-    <div
-      className="h-6 w-[4.5rem]"
-      style={{
-        backgroundImage:
-          "repeating-linear-gradient(90deg,#171717 0 2px,transparent 2px 4px,#171717 4px 5px,transparent 5px 8px,#171717 8px 11px,transparent 11px 13px)",
-      }}
-      aria-hidden="true"
-    />
-  );
-}
 
 export default function Testimonials() {
   const n = TESTIMONIALS.length;
@@ -162,9 +150,8 @@ export default function Testimonials() {
     <section
       id="results"
       ref={sectionRef}
-      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${
-        seen ? "is-inview" : ""
-      }`}
+      className={`relative isolate overflow-hidden bg-gradient-to-b from-white via-[#fdf4f4] to-white text-neutral-900 ${seen ? "is-inview" : ""
+        }`}
     >
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="bl-float absolute left-1/2 top-24 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
@@ -186,9 +173,11 @@ export default function Testimonials() {
         {/* heading */}
         <div className="mx-auto max-w-2xl text-center">
           <div
-            className="bl-in-up font-figtree inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
+            className="bl-in-up relative font-figtree inline-flex items-center overflow-hidden gap-2 rounded-full border border-primary/20 bg-white/80 px-4 py-1.5 text-sm font-medium text-primary-dark shadow-sm backdrop-blur"
             style={{ "--d": "0s" }}
           >
+            <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+            <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
             <span className="h-2 w-2 rounded-full bg-primary" />
             Real Learners. Real Experiences.
           </div>
@@ -234,17 +223,15 @@ export default function Testimonials() {
               return (
                 <div
                   key={i}
-                  className={`absolute left-1/2 top-0 -ml-[8.9rem] w-[17.8rem] transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                    isCenter
+                  className={`absolute left-1/2 top-0 -ml-[8.9rem] w-[17.8rem] transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${isCenter
                       ? "opacity-100"
                       : visible
-                      ? "cursor-pointer opacity-50 saturate-50 max-sm:pointer-events-none max-sm:opacity-0"
-                      : "pointer-events-none opacity-0"
-                  }`}
+                        ? "cursor-pointer opacity-50 saturate-50 max-sm:pointer-events-none max-sm:opacity-0"
+                        : "pointer-events-none opacity-0"
+                    }`}
                   style={{
-                    transform: `translateX(calc(var(--step) * ${d})) scale(${
-                      isCenter ? 1 : 0.86
-                    })`,
+                    transform: `translateX(calc(var(--step) * ${d})) scale(${isCenter ? 1 : 0.86
+                      })`,
                     zIndex: 10 - Math.abs(d),
                   }}
                   aria-hidden={!isCenter}
@@ -261,10 +248,6 @@ export default function Testimonials() {
 
                     <div className="px-3.5 pb-4 pt-3">
                       <div className="mx-auto h-2 w-14 rounded-full bg-neutral-200" />
-                      <p className="font-outfit mt-3 text-center text-xs font-semibold tracking-[0.18em] text-primary-dark">
-                        {t.company}
-                      </p>
-
                       {/* video */}
                       <div className="relative mt-3 aspect-[4/5] overflow-hidden rounded-2xl bg-primary-dark">
                         {isPlaying && id ? (
@@ -320,19 +303,8 @@ export default function Testimonials() {
                       <h3 className="font-outfit mt-4 text-center text-lg font-semibold">
                         {t.name}
                       </h3>
-                      <p className="font-figtree text-center text-sm text-neutral-500">
-                        {t.role}
-                      </p>
 
                       <div className="font-figtree mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-neutral-300 pt-3 text-sm">
-                        <div>
-                          <p className="text-[0.65rem] font-semibold tracking-[0.14em] text-neutral-500">
-                            PACKAGE
-                          </p>
-                          <p className="mt-0.5 font-semibold text-neutral-900">
-                            {t.package}
-                          </p>
-                        </div>
                         <div className="text-right">
                           <p className="text-[0.65rem] font-semibold tracking-[0.14em] text-neutral-500">
                             CAME FROM
@@ -344,7 +316,6 @@ export default function Testimonials() {
                       </div>
 
                       <div className="mt-4 flex items-center justify-between">
-                        <Barcode />
                         <p className="font-figtree text-[0.7rem] text-neutral-400">
                           Trained at Bala Labs
                         </p>
@@ -377,11 +348,10 @@ export default function Testimonials() {
                   onClick={() => goTo(i)}
                   aria-label={`Go to testimonial ${i + 1}`}
                   aria-current={i === active}
-                  className={`h-2 rounded-full transition-all duration-500 ${
-                    i === active
+                  className={`h-2 rounded-full transition-all duration-500 ${i === active
                       ? "w-7 bg-primary"
                       : "w-2 bg-neutral-300 hover:bg-primary/50"
-                  }`}
+                    }`}
                 />
               ))}
             </div>

@@ -277,3 +277,14 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* sliding glass shine (hero badge) */
+@keyframes bl-glass-slide {
+  0%   { transform: translateX(0) skewX(-18deg); }
+  100% { transform: translateX(520%) skewX(-18deg); }
+}
+.bl-glass-slide { animation: bl-glass-slide 2.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-glass-slide { animation: none; display: none; }
+}
