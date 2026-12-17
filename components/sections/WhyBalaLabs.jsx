@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
+import Image from "next/image";
+import BalaProfile from '../../public/BalaProfile.png'
 /* ---------------- Edit these ---------------- */
 const FOUNDER = {
-  name: "Founder Name", // replace with the real name
+  name: "Bala", // replace with the real name
   role: "Founder, Bala Labs", // replace if needed
   photo: "", // e.g. "/founder.jpg" (put the file in /public)
   bio: "", // optional 1–2 line introduction; hidden when empty
@@ -273,20 +274,8 @@ export default function WhyBalaLabs() {
                 <div className="relative mt-7">
                   <div className="absolute -inset-2 rounded-[1.75rem] border border-white/25" />
                   <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-primary-light to-primary-dark">
-                    {FOUNDER.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={FOUNDER.photo}
-                        alt={FOUNDER.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <span className="font-outfit text-[9rem] font-bold text-white/30">
-                          B
-                        </span>
-                      </div>
-                    )}
+                    <img src={BalaProfile.src} alt={FOUNDER.name} className="h-full w-full object-cover" />
+
                     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent" />
                     <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-md">
                       <p className="font-outfit text-lg font-semibold">

@@ -1,28 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 
-// Paste your founder video embed URL here (YouTube/Vimeo), e.g.
-// "https://www.youtube.com/embed/VIDEO_ID". Leave "" until it's ready.
-const VIDEO_EMBED_URL = "";
-// Optional thumbnail image path from /public, e.g. "/video-thumb.jpg"
-const VIDEO_POSTER = "";
-const APPLY_LINK = "#apply";
 
-const HEADLINE = "Full Stack Development Mentorship for Working Professionals.";
 
-const HIGHLIGHTS = [
-  { top: "5–6", bottom: "Months" },
-  { top: "Real-World", bottom: "Projects" },
-  { top: "1:1", bottom: "Mentorship" },
-  { top: "Career", bottom: "Preparation" },
-];
 
-export default function Hero() {
+export default function Hero({ data }) {
+
+  const VIDEO_EMBED_URL = data?.videoEmbedUrl || "";
+  const VIDEO_POSTER = data?.videoPoster || "";
+  const APPLY_LINK = data?.ctaLink || "#application-form";
+  const HEADLINE = data?.headline || "";
+  const HIGHLIGHTS = data?.highlights || [];
+
+  const YOUTUBE_ID =
+    VIDEO_EMBED_URL.match(
+      /(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/
+    )?.[1] || "";
+
+  const PREVIEW_DURATION = 10;
+
+  const FULL_VIDEO_URL = YOUTUBE_ID
+    ? `https://www.youtube.com/embed/${YOUTUBE_ID}?autoplay=1&mute=0&controls=1&playsinline=1&rel=0`
+    : VIDEO_EMBED_URL;
+
   // intro -> exit -> done
   const [phase, setPhase] = useState("intro");
   const [playing, setPlaying] = useState(false);
+  const previewRef = useRef(null);
+  const playerRef = useRef(null);
+  const [previewReady, setPreviewReady] = useState(false);
 
   useEffect(() => {
     let seen = false;
@@ -53,6 +61,187 @@ export default function Hero() {
       document.body.style.overflow = "";
     };
   }, [phase]);
+
+  useEffect(() => {
+    if (!YOUTUBE_ID || playing || phase !== "done") return;
+
+    const container = previewRef.current;
+    if (!container) return;
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
+
+    let player;
+    let interval;
+    let loader;
+    let observer;
+    let ro;
+    let disposed = false;
+    let isVisible = false;
+    let isReady = false;
+
+    setPreviewReady(false);
+
+    const createPlayer = () => {
+      if (disposed || player) return;
+
+      const mount = document.createElement("div");
+      const width = Math.round(container.clientWidth);
+      const height = Math.round(container.clientHeight);
+
+      if (!width || !height) return;
+
+      mount.style.width = `${width}px`;
+      mount.style.height = `${height}px`;
+
+      container.appendChild(mount);
+
+      player = new window.YT.Player(mount, {
+        width: width,
+        height: height,
+        videoId: YOUTUBE_ID,
+
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            playsinline: 1,
+            rel: 0,
+            disablekb: 1,
+            origin: window.location.origin,
+          },
+
+          events: {
+            onReady: (event) => {
+              if (disposed) return;
+
+              // force the iframe to fill the video box (and keep it in sync)
+              const iframe = event.target.getIframe();
+
+              const fit = () => {
+                const width = Math.round(container.clientWidth);
+                const height = Math.round(container.clientHeight);
+
+                if (!width || !height) return;
+
+                event.target.setSize(width, height);
+
+                Object.assign(iframe.style, {
+                  position: "absolute",
+                  top: "0",
+                  left: "0",
+                  width: `${width}px`,
+                  height: `${height}px`,
+                  maxWidth: "none",
+                  maxHeight: "none",
+                  border: "0",
+                  display: "block",
+                });
+              };
+
+              fit();
+
+              ro = new ResizeObserver(fit);
+              ro.observe(container);
+
+              isReady = true;
+              playerRef.current = event.target;
+
+              event.target.mute();
+
+              if (isVisible) {
+                event.target.playVideo();
+              }
+
+              interval = setInterval(() => {
+                if (!isVisible || !isReady) return;
+
+                const currentTime =
+                  event.target.getCurrentTime();
+
+                if (currentTime >= PREVIEW_DURATION) {
+                  event.target.seekTo(0, true);
+                }
+              }, 250);
+            },
+
+            onStateChange: (event) => {
+              if (disposed) return;
+
+              if (event.data === window.YT.PlayerState.PLAYING) {
+                setPreviewReady(true);
+              }
+
+              if (event.data === window.YT.PlayerState.ENDED) {
+                event.target.seekTo(0, true);
+
+                if (isVisible) {
+                  event.target.playVideo();
+                }
+              }
+            },
+
+            onError: () => {
+              if (!disposed) setPreviewReady(false);
+            },
+          },
+        });
+      };
+
+      // Pause preview when scrolling away
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+
+          if (!player || !isReady) return;
+
+          if (isVisible) {
+            player.mute();
+            player.playVideo();
+          } else {
+            player.pauseVideo();
+          }
+        },
+        { threshold: 0.5 }
+      );
+
+      observer.observe(container);
+
+      // Load YouTube API only once
+      if (window.YT?.Player) {
+        createPlayer();
+      } else {
+        if (!document.getElementById("youtube-iframe-api")) {
+          const script = document.createElement("script");
+
+          script.id = "youtube-iframe-api";
+          script.src = "https://www.youtube.com/iframe_api";
+          script.async = true;
+
+          document.head.appendChild(script);
+        }
+
+        loader = setInterval(() => {
+          if (window.YT?.Player) {
+            clearInterval(loader);
+            createPlayer();
+          }
+        }, 200);
+      }
+
+      return () => {
+        disposed = true;
+
+        clearInterval(interval);
+        clearInterval(loader);
+        ro?.disconnect();
+        observer?.disconnect();
+        player?.destroy();
+
+        playerRef.current = null;
+        container.replaceChildren();
+      };
+    }, [YOUTUBE_ID, playing, phase, PREVIEW_DURATION]);
 
   const ready = phase !== "intro";
   const exiting = phase === "exit" || phase === "done";
@@ -132,10 +321,10 @@ export default function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
-              <span className="relative">For Working Professionals</span>
+              <span className="relative">{data?.badgeText}</span>
             </div>
 
-            <h1 className="font-outfit mt-6 text-4xl font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-5xl xl:text-[3.5rem]">
+            <h1 className="font-outfit mt-6 text-3xl font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-5xl xl:text-[3.5rem]">
               {HEADLINE.split(" ").map((word, i) => (
                 <span
                   key={i}
@@ -155,19 +344,14 @@ export default function Hero() {
               className="bl-reveal font-outfit mt-6 max-w-xl text-lg font-medium text-primary-dark sm:text-xl"
               style={{ "--d": "0.95s" }}
             >
-              Build Practical Skills. Work on Real-World Projects. Prepare for
-              Your Next Career Move.
+              {data?.subheadline}
             </p>
 
             <p
               className="bl-reveal font-figtree mt-4 max-w-xl text-base leading-relaxed text-neutral-600"
               style={{ "--d": "1.1s" }}
             >
-              Whether you&apos;re switching from Non-IT, moving from IT Support
-              or Testing into development, or upskilling as a Software
-              Developer, Bala Labs helps you build practical software
-              development skills with structured training and personalized
-              mentorship.
+              {data?.description}
             </p>
 
             <ul
@@ -194,7 +378,7 @@ export default function Hero() {
                 href={APPLY_LINK}
                 className="font-outfit group inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-base font-semibold text-white shadow-[0_14px_34px_-10px_rgba(181,18,27,0.7)] transition hover:-translate-y-0.5 hover:bg-primary-dark hover:shadow-[0_18px_40px_-10px_rgba(143,16,24,0.8)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
-                Apply for Mentorship Evaluation
+                {data?.ctaText}
                 <svg
                   className="h-5 w-5 transition-transform group-hover:translate-x-1"
                   viewBox="0 0 24 24"
@@ -209,7 +393,7 @@ export default function Hero() {
                 </svg>
               </a>
               <p className="font-figtree text-sm text-neutral-500">
-                From Bala Labs — A Software Product Development Company.
+                {data?.companyTagline}
               </p>
             </div>
           </div>
@@ -217,10 +401,10 @@ export default function Hero() {
           {/* ===== Right: video ===== */}
           <div className="bl-reveal order-1 lg:order-2" style={{ "--d": "1.2s" }}>
             <h2 className="font-outfit text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
-              See How Bala Labs Mentorship Works.
+              {data?.videoHeading}
             </h2>
             <p className="font-outfit mt-1.5 text-lg text-primary">
-              Full Stack Alone Isn&apos;t Enough.
+              {data?.videoSubheading}
             </p>
 
             <div className="relative mt-7">
@@ -230,37 +414,48 @@ export default function Hero() {
 
               <div className="relative rounded-[1.75rem] border border-neutral-200 bg-white p-2.5 shadow-[0_30px_70px_-25px_rgba(143,16,24,0.45)]">
                 <div className="relative aspect-video overflow-hidden rounded-2xl bg-primary-dark">
-                  {playing && VIDEO_EMBED_URL ? (
+
+                  {playing && FULL_VIDEO_URL ? (
+                    /* Full video with sound */
                     <iframe
                       className="absolute inset-0 h-full w-full"
-                      src={`${VIDEO_EMBED_URL}${VIDEO_EMBED_URL.includes("?") ? "&" : "?"
-                        }autoplay=1&rel=0`}
-                      title="Founder explanation: Full Stack Alone Isn't Enough"
+                      src={FULL_VIDEO_URL}
+                      title={data?.videoHeading || "Founder explanation"}
                       allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
                       allowFullScreen
                     />
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => VIDEO_EMBED_URL && setPlaying(true)}
-                      aria-label="Play founder explanation video"
-                      className="group absolute inset-0 flex h-full w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-white"
-                      style={
-                        VIDEO_POSTER
-                          ? {
-                            backgroundImage: `url(${VIDEO_POSTER})`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
+                    <>
+                      {/* Fallback thumbnail */}
+                      <div
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{
+                          backgroundImage: VIDEO_POSTER
+                            ? `url(${VIDEO_POSTER})`
+                            : "linear-gradient(135deg, var(--color-primary-light), var(--color-primary), var(--color-primary-dark))",
+                        }}
+                      />
+
+                      {/* 10-second muted preview */}
+                      <div
+                        ref={previewRef}
+                        className={`bl-yt-preview absolute inset-0 overflow-hidden transition-opacity duration-500 ${previewReady ? "opacity-100" : "opacity-0"
+                          }`}
+                      />
+
+                      {/* Existing play button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (FULL_VIDEO_URL) {
+                            setPlaying(true);
                           }
-                          : {
-                            backgroundImage:
-                              "linear-gradient(135deg, var(--color-primary-light), var(--color-primary) 50%, var(--color-primary-dark))",
-                          }
-                      }
-                    >
-                      <span className="absolute inset-0 bg-black/15 transition group-hover:bg-transparent" />
-                      <span className="relative flex items-center justify-center">
+                        }}
+                        aria-label="Play founder explanation video"
+                        className="group absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                      >
                         <span className="bl-ring absolute h-24 w-24 rounded-full bg-white/50" />
+
                         <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-white text-primary shadow-2xl transition group-hover:scale-110">
                           <svg
                             className="ml-1 h-8 w-8"
@@ -271,17 +466,24 @@ export default function Hero() {
                             <path d="M8 5v14l11-7z" />
                           </svg>
                         </span>
-                      </span>
-                    </button>
+                      </button>
+
+                      {/* Muted preview indicator */}
+                      {previewReady && (
+                        <div className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                          Muted Preview
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 
                 <div className="font-figtree flex items-center justify-between gap-3 px-3 pb-1.5 pt-3 text-sm">
                   <span className="flex items-center gap-2 font-semibold text-neutral-900">
                     <span className="h-2 w-2 rounded-full bg-primary" />
-                    Founder explanation
+                    {data?.videoLabel}
                   </span>
-                  <span className="text-neutral-500">3–5 minutes</span>
+                  <span className="text-neutral-500">{data?.videoDuration}</span>
                 </div>
               </div>
             </div>

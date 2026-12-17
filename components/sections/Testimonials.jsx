@@ -2,74 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* ------------------------------------------------------------------
-   REPLACE the placeholder entries below with your real learners.
-   Use only genuine students and details they have confirmed.
-   youtubeUrl accepts: watch?v=..., youtu.be/..., /shorts/..., /embed/...
-------------------------------------------------------------------- */
-const TESTIMONIALS = [
-  {
-    name: "Student Name",
-    role: "Role",
-    company: "Company",
-    package: "– LPA",
-    cameFrom: "Background",
-    youtubeUrl: "",
-  },
-  {
-    name: "Student Name",
-    role: "Role",
-    company: "Company",
-    package: "– LPA",
-    cameFrom: "Background",
-    youtubeUrl: "",
-  },
-  {
-    name: "Student Name",
-    role: "Role",
-    company: "Company",
-    package: "– LPA",
-    cameFrom: "Background",
-    youtubeUrl: "",
-  },
-  {
-    name: "Student Name",
-    role: "Role",
-    company: "Company",
-    package: "– LPA",
-    cameFrom: "Background",
-    youtubeUrl: "",
-  },
-];
-
 const AUTOPLAY_MS = 4500; // time between automatic slides
 const HOLD_MS = 9000; // pause after a manual interaction
 
 function getYouTubeId(url = "") {
-  const m = url.match(
+  const m = (url || "").match(
     /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/
   );
   return m ? m[1] : null;
 }
 
-function Lanyard() {
-  return (
-    <svg
-      viewBox="0 0 120 90"
-      className="mx-auto -mb-5 h-[5.5rem] w-[7.5rem]"
-      aria-hidden="true"
-    >
-      <polygon points="6,0 28,0 68,76 56,76" fill="var(--color-primary-dark)" />
-      <polygon points="114,0 92,0 52,76 64,76" fill="var(--color-primary)" />
-      <line x1="17" y1="0" x2="62" y2="76" stroke="#fff" strokeOpacity=".7" strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1="103" y1="0" x2="58" y2="76" stroke="#fff" strokeOpacity=".7" strokeWidth="1.2" strokeDasharray="3 3" />
-      <rect x="46" y="72" width="28" height="14" rx="4" fill="#e4e4e7" stroke="#a1a1aa" />
-    </svg>
-  );
-}
-
-
-export default function Testimonials() {
+export default function Testimonials({ data }) {
+  const TESTIMONIALS = data?.testimonials || [];
   const n = TESTIMONIALS.length;
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(null);
@@ -101,7 +45,7 @@ export default function Testimonials() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [n]);
 
   // automatic scrolling
   useEffect(() => {
@@ -146,6 +90,8 @@ export default function Testimonials() {
     return ((i - active + n + half) % n) - half;
   };
 
+  if (!data || n === 0) return null;
+
   return (
     <section
       id="results"
@@ -179,20 +125,19 @@ export default function Testimonials() {
             <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
             <span aria-hidden="true" className="bl-glass-slide pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: "0.12s" }} />
             <span className="h-2 w-2 rounded-full bg-primary" />
-            Real Learners. Real Experiences.
+            {data?.badgeText}
           </div>
           <h2
             className="bl-in-up font-outfit mt-6 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl"
             style={{ "--d": "0.12s" }}
           >
-            See What Our Learners Have to Say.
+            {data?.heading}
           </h2>
           <p
             className="bl-in-up font-figtree mt-5 text-base leading-relaxed text-neutral-600 sm:text-lg"
             style={{ "--d": "0.24s" }}
           >
-            Hear directly from Bala Labs learners about their training
-            experience, projects, and career progress.
+            {data?.description}
           </p>
         </div>
 
@@ -222,12 +167,12 @@ export default function Testimonials() {
 
               return (
                 <div
-                  key={i}
+                  key={t._key}
                   className={`absolute left-1/2 top-0 -ml-[8.9rem] w-[17.8rem] transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${isCenter
-                      ? "opacity-100"
-                      : visible
-                        ? "cursor-pointer opacity-50 saturate-50 max-sm:pointer-events-none max-sm:opacity-0"
-                        : "pointer-events-none opacity-0"
+                    ? "opacity-100"
+                    : visible
+                      ? "cursor-pointer opacity-50 saturate-50 max-sm:pointer-events-none max-sm:opacity-0"
+                      : "pointer-events-none opacity-0"
                     }`}
                   style={{
                     transform: `translateX(calc(var(--step) * ${d})) scale(${isCenter ? 1 : 0.86
@@ -271,11 +216,13 @@ export default function Testimonials() {
                                 "linear-gradient(160deg, var(--color-primary-light), var(--color-primary) 50%, var(--color-primary-dark))",
                             }}
                           >
-                            {id && (
-                              // eslint-disable-next-line @next/next/no-img-element
+                            {(t.thumbnail || id) && (
                               <img
-                                src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`}
-                                alt=""
+                                src={
+                                  t.thumbnail ||
+                                  `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+                                }
+                                alt={`${t.name} testimonial`}
                                 loading="lazy"
                                 className="absolute inset-0 h-full w-full object-cover"
                               />
@@ -304,12 +251,9 @@ export default function Testimonials() {
                         {t.name}
                       </h3>
 
-                      <div className="font-figtree mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-neutral-300 pt-3 text-sm">
-                        <div className="text-right">
-                          <p className="text-[0.65rem] font-semibold tracking-[0.14em] text-neutral-500">
-                            CAME FROM
-                          </p>
-                          <p className="mt-0.5 font-semibold text-neutral-900">
+                      <div className="font-figtree mt-4 border-t border-dashed border-neutral-300 pt-3 text-sm">
+                        <div className="text-center flex justify-center items-center w-full">
+                          <p className="mt-0.5 font-semibold text-center text-neutral-900">
                             {t.cameFrom}
                           </p>
                         </div>
@@ -317,7 +261,7 @@ export default function Testimonials() {
 
                       <div className="mt-4 flex items-center justify-between">
                         <p className="font-figtree text-[0.7rem] text-neutral-400">
-                          Trained at Bala Labs
+                          {t.trainingLabel}
                         </p>
                       </div>
                     </div>
@@ -328,7 +272,7 @@ export default function Testimonials() {
           </div>
 
           {/* controls */}
-          <div className="mt-2 flex items-center justify-center gap-4">
+          <div className=" flex items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => step(-1)}
@@ -341,16 +285,16 @@ export default function Testimonials() {
             </button>
 
             <div className="flex items-center gap-2">
-              {TESTIMONIALS.map((_, i) => (
+              {TESTIMONIALS.map((t, i) => (
                 <button
-                  key={i}
+                  key={t._key}
                   type="button"
                   onClick={() => goTo(i)}
                   aria-label={`Go to testimonial ${i + 1}`}
                   aria-current={i === active}
                   className={`h-2 rounded-full transition-all duration-500 ${i === active
-                      ? "w-7 bg-primary"
-                      : "w-2 bg-neutral-300 hover:bg-primary/50"
+                    ? "w-7 bg-primary"
+                    : "w-2 bg-neutral-300 hover:bg-primary/50"
                     }`}
                 />
               ))}

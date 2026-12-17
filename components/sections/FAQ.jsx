@@ -2,36 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const FAQS = [
-  {
-    q: "Can I join while working full-time?",
-    a: "Yes. Our program is designed to support working professionals through structured learning and mentorship.",
-  },
-  {
-    q: "Can I join from a Non-IT background?",
-    a: "Yes. You can start learning software development fundamentals and progress through your chosen full stack track.",
-  },
-  {
-    q: "I'm working in IT Support or Testing. Can I join?",
-    a: "Yes. The program helps you develop practical skills to prepare for software development opportunities.",
-  },
-  {
-    q: "Will I get 1:1 mentorship and practical projects?",
-    a: "Yes. Both are included, along with coding tasks, code reviews, and technical guidance.",
-  },
-  {
-    q: "What is the duration and fee?",
-    a: "The program runs for approximately 5–6 months, with a fee of ₹29,999.",
-  },
-];
-
 function spot(e) {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
-export default function FAQ() {
+export default function FAQ({ data }) {
+  const FAQS = data?.faqs || [];
   const ref = useRef(null);
   const [seen, setSeen] = useState(false);
   const [open, setOpen] = useState(0); // index of the open item, or -1
@@ -50,7 +28,7 @@ export default function FAQ() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [FAQS.length]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,21 +36,27 @@ export default function FAQ() {
     mainEntity: FAQS.map((f) => ({
       "@type": "Question",
       name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.a,
+      },
     })),
   };
+
+  if (!data || FAQS.length === 0) return null;
 
   return (
     <section
       id="faq"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-dark text-white ${
-        seen ? "is-inview" : ""
-      }`}
+      className={`relative isolate overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-dark text-white ${seen ? "is-inview" : ""
+        }`}
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* backdrop */}
@@ -110,13 +94,13 @@ export default function FAQ() {
             style={{ "--d": "0s" }}
           >
             <span className="h-2 w-2 rounded-full bg-white" />
-            FAQ
+            {data?.badgeText}
           </div>
           <h2
             className="bl-in-up font-outfit mt-6 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
             style={{ "--d": "0.12s" }}
           >
-            Frequently Asked Questions
+            {data?.heading}
           </h2>
 
           {/* live counter */}
@@ -126,9 +110,13 @@ export default function FAQ() {
             aria-hidden="true"
           >
             <span className="text-5xl font-bold tabular-nums">
-              {open >= 0 ? `0${open + 1}` : "––"}
+              {open >= 0
+                ? String(open + 1).padStart(2, "0")
+                : "––"}
             </span>
-            <span className="text-lg text-white/60">/ 0{FAQS.length}</span>
+            <span className="text-lg text-white/60">
+              / {String(FAQS.length).padStart(2, "0")}
+            </span>
           </div>
         </div>
 
@@ -140,17 +128,16 @@ export default function FAQ() {
             const pId = `faq-panel-${i}`;
             return (
               <li
-                key={f.q}
+                key={f._key}
                 className="bl-in-up"
                 style={{ "--d": `${0.3 + i * 0.12}s` }}
               >
                 <div
                   onMouseMove={spot}
-                  className={`group relative overflow-hidden rounded-3xl border transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                    isOpen
-                      ? "border-white bg-white text-neutral-900 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.55)]"
-                      : "border-white/20 bg-white/10 text-white backdrop-blur-md hover:border-white/40 hover:bg-white/15"
-                  }`}
+                  className={`group relative overflow-hidden rounded-3xl border transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen
+                    ? "border-white bg-white text-neutral-900 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.55)]"
+                    : "border-white/20 bg-white/10 text-white backdrop-blur-md hover:border-white/40 hover:bg-white/15"
+                    }`}
                 >
                   {/* cursor spotlight (closed state) */}
                   {!isOpen && (
@@ -164,9 +151,8 @@ export default function FAQ() {
                   )}
                   {/* accent bar */}
                   <span
-                    className={`absolute left-0 top-0 w-1.5 rounded-r-full bg-primary transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                      isOpen ? "h-full opacity-100" : "h-0 opacity-0"
-                    }`}
+                    className={`absolute left-0 top-0 w-1.5 rounded-r-full bg-primary transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen ? "h-full opacity-100" : "h-0 opacity-0"
+                      }`}
                   />
 
                   <h3 className="relative">
@@ -179,11 +165,10 @@ export default function FAQ() {
                       className="flex w-full items-center gap-4 px-6 py-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:gap-6 sm:px-8 sm:py-6"
                     >
                       <span
-                        className={`font-outfit hidden w-8 shrink-0 text-sm font-semibold transition-colors duration-500 sm:block ${
-                          isOpen ? "text-primary" : "text-white/55"
-                        }`}
+                        className={`font-outfit hidden w-8 shrink-0 text-sm font-semibold transition-colors duration-500 sm:block ${isOpen ? "text-primary" : "text-white/55"
+                          }`}
                       >
-                        0{i + 1}
+                        {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="font-outfit flex-1 text-lg font-semibold leading-snug sm:text-xl">
                         {f.q}
@@ -191,18 +176,16 @@ export default function FAQ() {
 
                       {/* plus -> minus icon */}
                       <span
-                        className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                          isOpen
-                            ? "rotate-180 bg-primary text-white"
-                            : "bg-white text-primary group-hover:scale-110"
-                        }`}
+                        className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen
+                          ? "rotate-180 bg-primary text-white"
+                          : "bg-white text-primary group-hover:scale-110"
+                          }`}
                         aria-hidden="true"
                       >
                         <span className="absolute h-[2px] w-4 rounded-full bg-current" />
                         <span
-                          className={`absolute h-4 w-[2px] rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                            isOpen ? "scale-y-0" : "scale-y-100"
-                          }`}
+                          className={`absolute h-4 w-[2px] rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen ? "scale-y-0" : "scale-y-100"
+                            }`}
                         />
                       </span>
                     </button>
@@ -213,17 +196,15 @@ export default function FAQ() {
                     id={pId}
                     role="region"
                     aria-labelledby={bId}
-                    className={`relative grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
+                    className={`relative grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                      }`}
                   >
                     <div className="overflow-hidden">
                       <p
-                        className={`font-figtree px-6 pb-6 text-base leading-relaxed text-neutral-600 transition-all duration-500 sm:pb-7 sm:pl-[5.25rem] sm:pr-8 sm:text-lg ${
-                          isOpen
-                            ? "translate-y-0 opacity-100 delay-100"
-                            : "-translate-y-2 opacity-0"
-                        }`}
+                        className={`font-figtree px-6 pb-6 text-base leading-relaxed text-neutral-600 transition-all duration-500 sm:pb-7 sm:pl-[5.25rem] sm:pr-8 sm:text-lg ${isOpen
+                          ? "translate-y-0 opacity-100 delay-100"
+                          : "-translate-y-2 opacity-0"
+                          }`}
                       >
                         {f.a}
                       </p>

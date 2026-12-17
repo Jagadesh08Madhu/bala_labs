@@ -139,8 +139,8 @@ export default function Navbar() {
         {/* right side: Apply Now (+ hamburger on mobile) */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           <a
-            href="#apply"
-            onClick={goTo("apply")}
+            href="#application-form"
+            onClick={goTo("application-form")}
             className="font-outfit group inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(181,18,27,0.8)] transition hover:-translate-y-0.5 hover:bg-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:px-5 sm:text-[0.95rem]"
           >
             Apply Now

@@ -9,21 +9,31 @@ import Mentorship from "@/components/sections/Mentorship";
 import Pricing from "@/components/sections/Pricing";
 import Testimonials from "@/components/sections/Testimonials";
 import WhyBalaLabs from "@/components/sections/WhyBalaLabs";
+import { client } from "@/lib/sanity/client";
+import { heroQuery, testimonialsQuery, faqQuery, audienceQuery, applyQuery } from "@/lib/sanity/queries";
 
+export default async function Home() {
+  const [heroData, testimonialsData, faqData, audienceData, applyData] =
+    await Promise.all([
+      client.fetch(heroQuery),
+      client.fetch(testimonialsQuery),
+      client.fetch(faqQuery),
+      client.fetch(audienceQuery),
+      client.fetch(applyQuery)
+    ]);
 
-export default function Home() {
   return (
     <main>
       <Navbar />
-      <Hero />
-      <Audience />
-      <Testimonials />
+      <Hero data={heroData} />
+      <Audience data={audienceData} />
+      <Testimonials data={testimonialsData} />
       <Journey />
       <Mentorship />
       <WhyBalaLabs />
       <Pricing />
-      <FAQ />
-      <Apply />
+      <FAQ data={faqData} />
+      <Apply data={applyData}/>
       <Footer />
     </main>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const CTA_LINK = "#apply";
+const CTA_LINK = "#application-form";
 
 /* Cursor-following spotlight on hover */
 function spot(e) {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const CTA_LINK = "#apply";
+const CTA_LINK = "#application-form";
 const FEE = 29999;
 const START = 100000; // price counts down from ₹1,00,000
 

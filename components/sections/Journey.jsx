@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import TechStack from "./TechStack";
 
-const CTA_LINK = "#apply";
+const CTA_LINK = "#application-form";
 
 const PHASES = [
   {
@@ -141,7 +142,7 @@ export default function Journey() {
         />
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+      <div className="mx-auto px-5 py-24 sm:px-8 lg:py-32">
         <div className="grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           {/* ===== Left: sticky heading + live counter ===== */}
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
@@ -261,6 +262,8 @@ export default function Journey() {
             </ol>
           </div>
         </div>
+
+        <TechStack />
 
         {/* ===== Beyond the core curriculum ===== */}
         <Reveal className="mt-20 lg:mt-28">
