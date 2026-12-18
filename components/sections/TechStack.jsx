@@ -25,6 +25,17 @@ import {
   Container,
   Workflow,
   Cloud,
+  Bot,
+  Sparkles,
+  MousePointer2,
+  Wand2,
+  TerminalSquare,
+  Plug,
+  BrainCircuit,
+  Boxes,
+  Network,
+  Link2,
+  GitFork,
 } from "lucide-react";
 
 /* ---------- EDIT YOUR CURRICULUM HERE ---------- */
@@ -81,6 +92,25 @@ const CATEGORIES = [
       { name: "Render / Railway", icon: Cloud },
     ],
   },
+  {
+    title: "AI Agents",
+    wide: true,
+    items: [
+      { name: "Claude Code", icon: Sparkles },
+      { name: "GitHub Copilot", icon: Bot },
+      { name: "Cursor", icon: MousePointer2 },
+      { name: "v0", icon: Wand2 },
+      { name: "Codex CLI", icon: TerminalSquare },
+      { name: "MCP", icon: Plug },
+      { name: "LLM APIs (Gemini, OpenRouter)", icon: BrainCircuit },
+      { name: "Vercel AI SDK", icon: Triangle },
+      { name: "pgvector", icon: Database },
+      { name: "RAG", icon: Boxes },
+      { name: "LangChain", icon: Link2 },
+      { name: "LangGraph", icon: GitFork },
+      { name: "AI Agents", icon: Network },
+    ],
+  },
 ];
 /* ------------------------------------------------ */
 
@@ -96,14 +126,12 @@ function Chip({ item, size = "lg" }) {
   const big = size === "lg";
   return (
     <span
-      className={`font-figtree inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-primary/15 bg-white font-medium text-neutral-800 shadow-sm ${
-        big ? "gap-3 py-2.5 pl-2.5 pr-5 text-lg" : "gap-2.5 py-1.5 pl-1.5 pr-4 text-[15px]"
-      }`}
+      className={`font-figtree inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-primary/15 bg-white font-medium text-neutral-800 shadow-sm ${big ? "gap-3 py-2.5 pl-2.5 pr-5 text-lg" : "gap-2.5 py-1.5 pl-1.5 pr-4 text-[15px]"
+        }`}
     >
       <span
-        className={`flex items-center justify-center rounded-full bg-primary/10 text-primary ${
-          big ? "h-9 w-9" : "h-7 w-7"
-        }`}
+        className={`flex items-center justify-center rounded-full bg-primary/10 text-primary ${big ? "h-9 w-9" : "h-7 w-7"
+          }`}
       >
         <Icon
           className={big ? "h-[18px] w-[18px]" : "h-4 w-4"}
@@ -123,9 +151,8 @@ function MarqueeRow({ items, reverse = false, duration = 40 }) {
       aria-hidden="true"
     >
       <div
-        className={`ts-track flex w-max gap-4 ${
-          reverse ? "ts-reverse" : ""
-        }`}
+        className={`ts-track flex w-max gap-4 ${reverse ? "ts-reverse" : ""
+          }`}
         style={{ animationDuration: `${duration}s` }}
       >
         {/* duplicated so the loop is seamless */}
@@ -188,11 +215,9 @@ export default function TechStack() {
           {CATEGORIES.map((cat, i) => {
             // Row 1: Frontend (wide) + Backend/Database share; row 2 fills the rest
             const span =
-              i === 0
-                ? "md:col-span-6 lg:col-span-6"
-                : i <= 2
-                ? "md:col-span-3 lg:col-span-3"
-                : "md:col-span-3 lg:col-span-3";
+              i === 0 || cat.wide
+                ? "md:col-span-6"
+                : "md:col-span-3";
             return (
               <li
                 key={cat.title}

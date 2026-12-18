@@ -6,10 +6,10 @@ import Link from "next/link";
 
 /* Update these links to your real pages */
 const LINKS = [
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms & Conditions", href: "/terms" },
+  { label: "About", href: "https://balalabs.in/about" },
+  { label: "Contact", href: "https://balalabs.in/contact" },
+  { label: "Privacy Policy", href: "#" },
+  { label: "Terms & Conditions", href: "#" },
 ];
 
 export default function Footer() {
@@ -135,6 +135,7 @@ export default function Footer() {
                 >
                   <Link
                     href={l.href}
+                    target="_blank"
                     className="font-outfit group flex items-center justify-between gap-10 border-b border-white/15 py-4 text-xl font-medium transition hover:border-white/50 sm:text-2xl lg:min-w-88"
                   >
                     <span className="transition-transform duration-300 group-hover:translate-x-2">
