@@ -12,6 +12,8 @@ import WhyBalaLabs from "@/components/sections/WhyBalaLabs";
 import { client } from "@/lib/sanity/client";
 import { heroQuery, testimonialsQuery, faqQuery, audienceQuery, applyQuery } from "@/lib/sanity/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const [heroData, testimonialsData, faqData, audienceData, applyData] =
     await Promise.all([
@@ -33,7 +35,7 @@ export default async function Home() {
       <WhyBalaLabs />
       <Pricing />
       <FAQ data={faqData} />
-      <Apply data={applyData}/>
+      <Apply data={applyData} />
       <Footer />
     </main>
   );
