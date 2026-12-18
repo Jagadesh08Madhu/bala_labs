@@ -172,7 +172,7 @@ export default function TechStack() {
   return (
     <section
       id="curriculum-tools"
-      className="relative w-full isolate overflow-hidden bg-neutral-50 py-20 sm:py-24"
+      className="relative w-full isolate overflow-hidden bg-neutral-50 py-20 mt-8 sm:py-24"
     >
       {/* soft red glow */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -210,7 +210,7 @@ export default function TechStack() {
       </div>
 
       {/* category cards */}
-      <div className="mx-auto mt-16 max-w-7xl px-5 sm:px-8 lg:mt-20">
+      <div className="mx-auto mt-16 max-w-7xl px-3 lg:mt-20">
         <ul className="grid gap-5 md:grid-cols-6">
           {CATEGORIES.map((cat, i) => {
             // Row 1: Frontend (wide) + Backend/Database share; row 2 fills the rest
